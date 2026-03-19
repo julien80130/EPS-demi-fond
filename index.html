@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPS Demi-fond – VMA & Régularité</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #132033;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #d7e2f0;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --panel-gap: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eaf2ff 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 2px 0;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+      line-height: 1.1;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.85);
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .tab-panel.active {
+      display: block;
+      min-height: 0;
+    }
+
+    .fill-height {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.98rem; }
+
+    .muted { color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .column-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .field { margin-bottom: 10px; }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .student-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .student-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-item.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .student-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-height: 100%;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.88rem;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #f8fbff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .status-good { color: var(--success); font-weight: 700; }
+    .status-warn { color: var(--warning); font-weight: 700; }
+    .status-bad { color: var(--danger); font-weight: 700; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      min-height: 82px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .stat strong { font-size: 1.2rem; }
+
+    .highlight {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      padding: 12px;
+      border-radius: 14px;
+      line-height: 1.4;
+    }
+
+    .observer-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.2fr;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: white;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .checkpoint-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 100%;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .checkpoint-btn {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 52px;
+      font-size: 0.9rem;
+      padding: 10px 6px;
+    }
+
+    .checkpoint-btn.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .empty {
+      padding: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .small { font-size: 0.84rem; }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.good { background: var(--success); }
+    .dot.warn { background: var(--warning); }
+    .dot.bad { background: var(--danger); }
+
+    .compact-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .scroll-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .mini-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      body { overflow: auto; }
+      .app { height: auto; overflow: visible; }
+      .grid-2, .observer-layout, .stats, .grid-3 {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .tab-panel, .fill-height, .column-scroll { min-height: auto; height: auto; }
+      .checkpoint-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 10px; }
+      .tabs { grid-template-columns: 1fr; }
+      .checkpoint-grid { grid-template-columns: repeat(3, 1fr); }
+      .row { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>EPS Demi-fond – Suivi VMA</h1>
+        <p>Liste des élèves, calcul des temps cibles à 70% et 100% de VMA, et outil observateur pour vérifier la régularité tous les 50 m.</p>
+      </div>
+      <div class="pill">Prototype HTML autonome</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="liste">Onglet liste</button>
+      <button class="tab-btn" data-tab="observateur">Onglet observateur</button>
+      <button class="tab-btn" data-tab="historique">Historique</button>
+    </div>
+
+    <section id="tab-liste" class="tab-panel active">
+      <div class="grid-2 fill-height">
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Ajouter un élève</h2>
+              <span class="mini-note">Format tablette</span>
+            </div>
+            <div class="field">
+              <label for="studentName">Nom / prénom</label>
+              <input id="studentName" type="text" placeholder="Ex. Lina Dupont" />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="studentClass">Classe</label>
+                <input id="studentClass" type="text" placeholder="Ex. 4e A" />
+              </div>
+              <div class="field">
+                <label for="studentVma">VMA (km/h)</label>
+                <input id="studentVma" type="number" step="0.1" placeholder="12.5" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" id="addStudentBtn">Ajouter</button>
+              <button class="btn-secondary" id="loadDemoBtn">Démo</button>
+              <button class="btn-danger" id="resetBtn">Réinit.</button>
+            </div>
+          </div>
+
+          <div class="card scroll-card" style="height: calc(100% - 170px); min-height: 300px;">
+            <div class="compact-card-title">
+              <h2>Élèves</h2>
+              <span class="mini-note">sélection rapide</span>
+            </div>
+            <div id="studentList" class="student-list column-scroll"></div>
+          </div>
+        </div>
+
+        <div class="column-scroll">
+          <div class="card">
+            <div class="stats">
+              <div class="stat">
+                <span>Élèves</span>
+                <strong id="totalStudents">0</strong>
+              </div>
+              <div class="stat">
+                <span>VMA moy.</span>
+                <strong id="avgVma">--</strong>
+              </div>
+              <div class="stat">
+                <span>Observations</span>
+                <strong id="totalObservations">0</strong>
+              </div>
+              <div class="stat">
+                <span>Régularité</span>
+                <strong id="avgRegularity">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="card" style="margin-bottom:0;">
+              <h2>Profil</h2>
+              <div id="studentProfile" class="empty">Sélectionne un élève.</div>
+            </div>
+            <div class="card" style="margin-bottom:0; grid-column: span 2;">
+              <div class="compact-card-title">
+                <h2>Temps cibles VMA</h2>
+                <span class="mini-note">50 m → 1000 m</span>
+              </div>
+              <div class="table-wrap" style="max-height: 420px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Distance</th>
+                      <th>100%</th>
+                      <th>70%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="targetsTableBody">
+                    <tr><td colspan="3"><div class="empty">Aucun élève sélectionné.</div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-observateur" class="tab-panel">
+      <div class="observer-layout fill-height">
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Observation</h2>
+              <span class="mini-note">appui à chaque plot</span>
+            </div>
+            <div class="field">
+              <label for="observerStudentSelect">Élève observé</label>
+              <select id="observerStudentSelect"></select>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="observerMode">Référence</label>
+                <select id="observerMode">
+                  <option value="100">100% VMA</option>
+                  <option value="70">70% VMA</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="observerTolerance">Tolérance (s)</label>
+                <input id="observerTolerance" type="number" value="2" min="0" step="0.5" />
+              </div>
+            </div>
+            <div class="timer-box" id="timerDisplay">00:00.0</div>
+            <div class="actions">
+              <button class="btn-success" id="startBtn">Démarrer</button>
+              <button class="btn-warning" id="pauseBtn">Pause</button>
+              <button class="btn-secondary" id="resumeBtn">Reprendre</button>
+              <button class="btn-danger" id="stopBtn">Arrêter</button>
+              <button class="btn-secondary" id="resetObserverBtn">Effacer</button>
+            </div>
+            <div class="legend">
+              <span><i class="dot good"></i> OK</span>
+              <span><i class="dot warn"></i> écart léger</span>
+              <span><i class="dot bad"></i> écart fort</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <h2>Résumé</h2>
+            <div id="observerSummary" class="highlight">Choisis un élève et démarre l’observation.</div>
+          </div>
+        </div>
+
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Passages</h2>
+              <span class="mini-note">gros boutons tactiles</span>
+            </div>
+            <div id="checkpointGrid" class="checkpoint-grid"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="compact-card-title">
+              <h2>Écarts</h2>
+              <span class="mini-note">temps réel vs cible</span>
+            </div>
+            <div class="table-wrap" style="max-height: 320px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dist.</th>
+                    <th>Réel</th>
+                    <th>Cible</th>
+                    <th>Écart</th>
+                    <th>Éval.</th>
+                  </tr>
+                </thead>
+                <tbody id="observerTableBody">
+                  <tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-historique" class="tab-panel">
+      <div class="card fill-height scroll-card" style="margin-bottom:0;">
+        <div class="compact-card-title">
+          <h2>Historique des observations</h2>
+          <span class="mini-note">vue compacte</span>
+        </div>
+        <div class="table-wrap column-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Élève</th>
+                <th>VMA</th>
+                <th>Réf.</th>
+                <th>Pass.</th>
+                <th>Régularité</th>
+                <th>Résumé</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="7"><div class="empty">Aucune observation enregistrée.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const students = [];
+    let selectedStudentId = null;
+
+    const distances = Array.from({ length: 20 }, (_, i) => (i + 1) * 50);
+
+    const studentName = document.getElementById('studentName');
+    const studentClass = document.getElementById('studentClass');
+    const studentVma = document.getElementById('studentVma');
+    const studentList = document.getElementById('studentList');
+    const studentProfile = document.getElementById('studentProfile');
+    const targetsTableBody = document.getElementById('targetsTableBody');
+    const totalStudents = document.getElementById('totalStudents');
+    const avgVma = document.getElementById('avgVma');
+    const totalObservations = document.getElementById('totalObservations');
+    const avgRegularity = document.getElementById('avgRegularity');
+
+    const observerStudentSelect = document.getElementById('observerStudentSelect');
+    const observerMode = document.getElementById('observerMode');
+    const observerTolerance = document.getElementById('observerTolerance');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const checkpointGrid = document.getElementById('checkpointGrid');
+    const observerTableBody = document.getElementById('observerTableBody');
+    const observerSummary = document.getElementById('observerSummary');
+    const historyTableBody = document.getElementById('historyTableBody');
+
+    let observerState = {
+      running: false,
+      paused: false,
+      startTs: null,
+      pauseStartedAt: null,
+      pausedDuration: 0,
+      interval: null,
+      studentId: null,
+      mode: '100',
+      checkpoints: []
+    };
+
+    document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+    document.getElementById('loadDemoBtn').addEventListener('click', loadDemo);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('startBtn').addEventListener('click', startObservation);
+    document.getElementById('pauseBtn').addEventListener('click', pauseObservation);
+    document.getElementById('resumeBtn').addEventListener('click', resumeObservation);
+    document.getElementById('stopBtn').addEventListener('click', stopObservation);
+    document.getElementById('resetObserverBtn').addEventListener('click', resetObserver);
+    observerStudentSelect.addEventListener('change', syncObserverStudent);
+    observerMode.addEventListener('change', syncObserverMode);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    function addStudent() {
+      const name = studentName.value.trim();
+      const classe = studentClass.value.trim() || 'Non précisée';
+      const vma = parseFloat(studentVma.value);
+
+      if (!name) return alert('Renseigne le nom de l’élève.');
+      if (!vma || vma <= 0) return alert('Renseigne une VMA valide.');
+
+      const student = {
+        id: Date.now().toString(),
+        name,
+        classe,
+        vma,
+        observations: []
+      };
+
+      students.push(student);
+      selectedStudentId = student.id;
+      observerState.studentId = student.id;
+      studentName.value = '';
+      studentClass.value = '';
+      studentVma.value = '';
+      render();
+    }
+
+    function selectStudent(id) {
+      selectedStudentId = id;
+      observerState.studentId = id;
+      render();
+    }
+    window.selectStudent = selectStudent;
+
+    function getStudentById(id) {
+      return students.find(s => s.id === id) || null;
+    }
+
+    function computeTargetTimeSeconds(distanceMeters, vmaKmh, percent) {
+      const speedMps = (vmaKmh * (percent / 100)) / 3.6;
+      return distanceMeters / speedMps;
+    }
+
+    function formatClock(seconds) {
+      if (!Number.isFinite(seconds)) return '--';
+      const min = Math.floor(seconds / 60);
+      const sec = Math.floor(seconds % 60).toString().padStart(2, '0');
+      const tenth = Math.floor((seconds - Math.floor(seconds)) * 10);
+      return `${String(min).padStart(2, '0')}:${sec}.${tenth}`;
+    }
+
+    function formatCompact(seconds) {
+      if (!Number.isFinite(seconds)) return '--';
+      const min = Math.floor(seconds / 60);
+      const sec = Math.round(seconds % 60).toString().padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    function currentElapsedSeconds() {
+      if (!observerState.startTs) return 0;
+      const now = observerState.paused ? observerState.pauseStartedAt : performance.now();
+      return (now - observerState.startTs - observerState.pausedDuration) / 1000;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatClock(currentElapsedSeconds());
+    }
+
+    function startObservation() {
+      const student = getStudentById(observerStudentSelect.value || observerState.studentId);
+      if (!student) return alert('Choisis un élève à observer.');
+
+      resetObserver(false);
+      observerState.studentId = student.id;
+      observerState.mode = observerMode.value;
+      observerState.running = true;
+      observerState.paused = false;
+      observerState.startTs = performance.now();
+      observerState.pauseStartedAt = null;
+      observerState.pausedDuration = 0;
+      observerState.checkpoints = [];
+      observerState.interval = setInterval(updateTimerDisplay, 100);
+      renderObserver();
+    }
+
+    function pauseObservation() {
+      if (!observerState.running || observerState.paused) return;
+      observerState.paused = true;
+      observerState.pauseStartedAt = performance.now();
+      updateTimerDisplay();
+    }
+
+    function resumeObservation() {
+      if (!observerState.running || !observerState.paused) return;
+      observerState.pausedDuration += performance.now() - observerState.pauseStartedAt;
+      observerState.pauseStartedAt = null;
+      observerState.paused = false;
+    }
+
+    function stopObservation() {
+      if (!observerState.running) return;
+      clearInterval(observerState.interval);
+      observerState.interval = null;
+      observerState.running = false;
+      observerState.paused = false;
+      updateTimerDisplay();
+
+      const student = getStudentById(observerState.studentId);
+      if (student && observerState.checkpoints.length) {
+        const summary = buildObservationSummary(student, observerState.checkpoints, observerState.mode);
+        student.observations.unshift({
+          date: new Date().toLocaleString('fr-FR'),
+          mode: observerState.mode,
+          checkpoints: observerState.checkpoints.map(c => ({ ...c })),
+          regularity: summary.label,
+          summary: summary.text
+        });
+      }
+      render();
+    }
+
+    function resetObserver(clearSavedTable = true) {
+      clearInterval(observerState.interval);
+      observerState.interval = null;
+      observerState.running = false;
+      observerState.paused = false;
+      observerState.startTs = null;
+      observerState.pauseStartedAt = null;
+      observerState.pausedDuration = 0;
+      observerState.checkpoints = [];
+      timerDisplay.textContent = '00:00.0';
+      if (clearSavedTable) renderObserver();
+    }
+
+    function captureCheckpoint(distance) {
+      if (!observerState.running || observerState.paused) return;
+      if (observerState.checkpoints.some(c => c.distance === distance)) return;
+      const student = getStudentById(observerState.studentId);
+      if (!student) return;
+
+      const actual = currentElapsedSeconds();
+      const target = computeTargetTimeSeconds(distance, student.vma, Number(observerState.mode));
+      const delta = actual - target;
+      const tolerance = parseFloat(observerTolerance.value) || 2;
+
+      let status = 'good';
+      let label = 'Dans le temps';
+      if (Math.abs(delta) > tolerance && Math.abs(delta) <= tolerance * 2) {
+        status = 'warn';
+        label = delta < 0 ? 'Un peu en avance' : 'Un peu en retard';
+      } else if (Math.abs(delta) > tolerance * 2) {
+        status = 'bad';
+        label = delta < 0 ? 'Trop rapide' : 'Trop lent';
+      }
+
+      observerState.checkpoints.push({
+        distance,
+        actual,
+        target,
+        delta,
+        status,
+        label
+      });
+      observerState.checkpoints.sort((a, b) => a.distance - b.distance);
+      renderObserver();
+    }
+
+    function syncObserverStudent() {
+      observerState.studentId = observerStudentSelect.value;
+      selectedStudentId = observerStudentSelect.value;
+      render();
+    }
+
+    function syncObserverMode() {
+      observerState.mode = observerMode.value;
+      renderObserver();
+    }
+
+    function buildObservationSummary(student, checkpoints, mode) {
+      if (!checkpoints.length) {
+        return { label: 'Aucune donnée', text: 'Aucun passage enregistré.' };
+      }
+
+      const goodCount = checkpoints.filter(c => c.status === 'good').length;
+      const warnCount = checkpoints.filter(c => c.status === 'warn').length;
+      const badCount = checkpoints.filter(c => c.status === 'bad').length;
+      const avgAbsDelta = checkpoints.reduce((sum, c) => sum + Math.abs(c.delta), 0) / checkpoints.length;
+
+      let label = 'Très régulière';
+      if (badCount >= 3 || avgAbsDelta > 4) label = 'Irrégulière';
+      else if (warnCount >= 3 || avgAbsDelta > 2) label = 'Assez régulière';
+
+      const percentText = mode === '100' ? '100% de VMA' : '70% de VMA';
+      const text = `${student.name} a été observé sur ${checkpoints.length} passage(s) avec une référence à ${percentText}. Moyenne des écarts : ${avgAbsDelta.toFixed(1)} s. ${goodCount} passage(s) dans le temps, ${warnCount} avec léger écart et ${badCount} avec écart important.`;
+      return { label, text };
+    }
+
+    function render() {
+      renderStudentList();
+      renderProfile();
+      renderTargets();
+      renderObserverSelectors();
+      renderObserver();
+      renderHistory();
+      renderStats();
+    }
+
+    function renderStudentList() {
+      totalStudents.textContent = students.length;
+      if (!students.length) {
+        studentList.innerHTML = '<div class="empty">Aucun élève enregistré.</div>';
+        return;
+      }
+
+      studentList.innerHTML = students.map(student => `
+        <button class="student-item ${student.id === selectedStudentId ? 'active' : ''}" onclick="selectStudent('${student.id}')">
+          <div>
+            <strong>${escapeHtml(student.name)}</strong>
+            <div class="muted small">${escapeHtml(student.classe)}</div>
+          </div>
+          <span class="badge">VMA ${student.vma.toFixed(1)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderProfile() {
+      const student = getStudentById(selectedStudentId);
+      if (!student) {
+        studentProfile.innerHTML = 'Sélectionne un élève.';
+        return;
+      }
+
+      const t100 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 100));
+      const t70 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 70));
+      const last = student.observations[0];
+
+      studentProfile.innerHTML = `
+        <div class="grid-3">
+          <div class="highlight"><strong>${escapeHtml(student.name)}</strong><br><span class="muted">${escapeHtml(student.classe)}</span></div>
+          <div class="highlight"><strong>VMA</strong><br>${student.vma.toFixed(1)} km/h</div>
+          <div class="highlight"><strong>Dernière observation</strong><br>${last ? escapeHtml(last.regularity) : 'Aucune'}</div>
+        </div>
+        <div style="margin-top:14px" class="small muted">Temps indicatif sur 1000 m : <strong>${t100}</strong> à 100% de VMA et <strong>${t70}</strong> à 70% de VMA.</div>
+      `;
+    }
+
+    function renderTargets() {
+      const student = getStudentById(selectedStudentId);
+      if (!student) {
+        targetsTableBody.innerHTML = '<tr><td colspan="3"><div class="empty">Aucun élève sélectionné.</div></td></tr>';
+        return;
+      }
+
+      targetsTableBody.innerHTML = distances.map(distance => `
+        <tr>
+          <td>${distance} m</td>
+          <td>${formatCompact(computeTargetTimeSeconds(distance, student.vma, 100))}</td>
+          <td>${formatCompact(computeTargetTimeSeconds(distance, student.vma, 70))}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderObserverSelectors() {
+      if (!students.length) {
+        observerStudentSelect.innerHTML = '<option value="">Aucun élève</option>';
+        observerState.studentId = null;
+        return;
+      }
+
+      if (!observerState.studentId) observerState.studentId = students[0].id;
+      observerStudentSelect.innerHTML = students.map(student => `
+        <option value="${student.id}" ${student.id === observerState.studentId ? 'selected' : ''}>${escapeHtml(student.name)} — VMA ${student.vma.toFixed(1)}</option>
+      `).join('');
+    }
+
+    function renderObserver() {
+      const student = getStudentById(observerState.studentId);
+      checkpointGrid.innerHTML = distances.map(distance => {
+        const done = observerState.checkpoints.some(c => c.distance === distance);
+        return `<button class="checkpoint-btn ${done ? 'done' : ''}" onclick="captureCheckpoint(${distance})">${distance} m</button>`;
+      }).join('');
+      window.captureCheckpoint = captureCheckpoint;
+
+      if (!student) {
+        observerSummary.textContent = 'Choisis un élève et démarre l’observation.';
+        observerTableBody.innerHTML = '<tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>';
+        return;
+      }
+
+      if (!observerState.checkpoints.length) {
+        const percentText = observerMode.value === '100' ? '100% de VMA' : '70% de VMA';
+        observerSummary.textContent = `${student.name} est prêt. Référence actuelle : ${percentText}.`;
+        observerTableBody.innerHTML = '<tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>';
+        return;
+      }
+
+      const summary = buildObservationSummary(student, observerState.checkpoints, observerMode.value);
+      observerSummary.innerHTML = `<strong>${summary.label}</strong><br>${summary.text}`;
+
+      observerTableBody.innerHTML = observerState.checkpoints.map(cp => `
+        <tr>
+          <td>${cp.distance} m</td>
+          <td>${formatClock(cp.actual)}</td>
+          <td>${formatClock(cp.target)}</td>
+          <td>${cp.delta >= 0 ? '+' : ''}${cp.delta.toFixed(1)} s</td>
+          <td class="status-${cp.status}">${cp.label}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const allObs = students.flatMap(student =>
+        student.observations.map(obs => ({
+          studentName: student.name,
+          vma: student.vma,
+          ...obs
+        }))
+      );
+
+      if (!allObs.length) {
+        historyTableBody.innerHTML = '<tr><td colspan="7"><div class="empty">Aucune observation enregistrée.</div></td></tr>';
+        return;
+      }
+
+      historyTableBody.innerHTML = allObs.map(obs => `
+        <tr>
+          <td>${escapeHtml(obs.date)}</td>
+          <td>${escapeHtml(obs.studentName)}</td>
+          <td>${obs.vma.toFixed(1)} km/h</td>
+          <td>${obs.mode === '100' ? '100% VMA' : '70% VMA'}</td>
+          <td>${obs.checkpoints.length}</td>
+          <td>${escapeHtml(obs.regularity)}</td>
+          <td>${escapeHtml(obs.summary)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStats() {
+      if (!students.length) {
+        avgVma.textContent = '--';
+        totalObservations.textContent = '0';
+        avgRegularity.textContent = '--';
+        return;
+      }
+
+      const vmaAverage = students.reduce((sum, s) => sum + s.vma, 0) / students.length;
+      avgVma.textContent = vmaAverage.toFixed(1);
+
+      const allObs = students.flatMap(s => s.observations);
+      totalObservations.textContent = allObs.length;
+
+      if (!allObs.length) {
+        avgRegularity.textContent = '--';
+        return;
+      }
+
+      const scoreMap = { 'Très régulière': 3, 'Assez régulière': 2, 'Irrégulière': 1 };
+      const avgScore = allObs.reduce((sum, obs) => sum + (scoreMap[obs.regularity] || 0), 0) / allObs.length;
+      avgRegularity.textContent = avgScore >= 2.5 ? 'Très régulière' : avgScore >= 1.5 ? 'Assez régulière' : 'Irrégulière';
+    }
+
+    function resetAll() {
+      students.length = 0;
+      selectedStudentId = null;
+      resetObserver(false);
+      render();
+    }
+
+    function loadDemo() {
+      students.length = 0;
+      resetObserver(false);
+
+      students.push(
+        {
+          id: 's1',
+          name: 'Lina Dupont',
+          classe: '4e A',
+          vma: 12.5,
+          observations: [
+            {
+              date: '19/03/2026 10:12:00',
+              mode: '70',
+              regularity: 'Assez régulière',
+              summary: 'Lina Dupont a été observé sur 8 passages avec quelques écarts modérés sur la fin.',
+              checkpoints: [
+                { distance: 50, actual: 20.8, target: 20.6, delta: 0.2, status: 'good', label: 'Dans le temps' },
+                { distance: 100, actual: 41.9, target: 41.1, delta: 0.8, status: 'good', label: 'Dans le temps' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 's2',
+          name: 'Noah Bernard',
+          classe: '3e C',
+          vma: 15.2,
+          observations: []
+        },
+        {
+          id: 's3',
+          name: 'Emma Martin',
+          classe: '5e B',
+          vma: 11.4,
+          observations: []
+        }
+      );
+
+      selectedStudentId = 's1';
+      observerState.studentId = 's1';
+      render();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    render();
+  </script>
+</body>
+</html>
